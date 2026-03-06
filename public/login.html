@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - E-Santri Attendance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { "primary": "#11d442", "background-light": "#f6f8f6" },
+                    fontFamily: { "display": ["Lexend", "sans-serif"] }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <div class="bg-white rounded-xl shadow-xl border border-primary/10 p-8">
+            <div class="flex flex-col items-center mb-8">
+                <img src="/LOGO.png" alt="Logo Al-Kahfi" class="w-20 h-20 object-contain mb-4">
+                <h1 class="text-xl font-bold text-[#0d1b11]">E-Santri Attendance</h1>
+                <p class="text-sm text-primary/70">Pondok Pesantren Al-Kahfi</p>
+            </div>
+            <div id="alert" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-600 text-sm"></div>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-[#0d1b11] mb-1">Username</label>
+                    <input type="text" name="username"
+                        class="w-full px-4 py-2.5 rounded-lg border border-primary/20 focus:ring-2 focus:ring-primary/30 focus:border-primary bg-white"
+                        required autofocus>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-[#0d1b11] mb-1">Password</label>
+                    <input type="password" name="password"
+                        class="w-full px-4 py-2.5 rounded-lg border border-primary/20 focus:ring-2 focus:ring-primary/30 focus:border-primary bg-white"
+                        required>
+                </div>
+                <button type="submit"
+                    class="w-full py-3 rounded-lg bg-primary hover:bg-primary/90 text-white font-bold shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-lg">login</span>
+                    Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const alertEl = document.getElementById('alert');
+            const btn = form.querySelector('button[type=submit]');
+            const username = form.querySelector('[name="username"]').value.trim();
+            const password = form.querySelector('[name="password"]').value;
+            if (!username || !password) {
+                alertEl.textContent = 'Username dan password wajib diisi';
+                alertEl.classList.remove('hidden');
+                return;
+            }
+            btn.disabled = true;
+            alertEl.classList.add('hidden');
+            try {
+                const res = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ username, password })
+                });
+                let data;
+                const contentType = res.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    data = await res.json();
+                } else {
+                    throw new Error(res.status === 500 ? 'Server error. Pastikan database sudah dijalankan.' : 'Terjadi kesalahan');
+                }
+                if (data.success) {
+                    window.location.replace(data.redirect || '/');
+                } else {
+                    alertEl.textContent = data.message || 'Login gagal';
+                    alertEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                alertEl.textContent = err.message || 'Koneksi gagal. Pastikan server berjalan dan database sudah di-setup.';
+                alertEl.classList.remove('hidden');
+            }
+            btn.disabled = false;
+        });
+    </script>
+</body>
+
+</html>

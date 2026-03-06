@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - E-Santri Attendance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { "primary": "#11d442", "background-light": "#f6f8f6" },
+                    fontFamily: { "display": ["Lexend", "sans-serif"] }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        .open>.laporan-submenu {
+            display: block !important;
+        }
+
+        .open>button .laporan-arrow {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light text-slate-900">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 flex-shrink-0 bg-white border-r border-primary/10 hidden md:flex flex-col">
+            <div class="p-6 flex items-center gap-3">
+                <img src="/LOGO.png" alt="Logo Al-Kahfi" class="w-10 h-10 object-contain">
+                <div>
+                    <h1 class="text-sm font-bold leading-tight">E-Santri Attendance</h1>
+                    <p class="text-xs text-primary font-medium">Pondok Al-Kahfi</p>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 space-y-1">
+                <a href="/" class="flex items-center gap-3 px-3 py-2.5 bg-primary/10 text-primary rounded-lg">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a href="/scanner"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">qr_code_scanner</span>
+                    <span class="text-sm font-medium">Scanner</span>
+                </a>
+                <a href="/santri"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">group</span>
+                    <span class="text-sm font-medium">Data Santri</span>
+                </a>
+                <div>
+                    <button onclick="this.parentElement.classList.toggle('open')"
+                        class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                        <span class="material-symbols-outlined">calendar_today</span>
+                        <span class="text-sm font-medium flex-1 text-left">Laporan</span>
+                        <span
+                            class="material-symbols-outlined text-sm transition-transform duration-200 laporan-arrow">expand_more</span>
+                    </button>
+                    <div class="laporan-submenu hidden ml-9 mt-1 space-y-1">
+                        <a href="/laporan"
+                            class="block px-3 py-2 text-sm text-slate-500 hover:text-primary hover:bg-slate-50 rounded-lg transition-colors">Laporan
+                            Harian</a>
+                        <a href="/laporan-bulanan"
+                            class="block px-3 py-2 text-sm text-slate-500 hover:text-primary hover:bg-slate-50 rounded-lg transition-colors">Laporan
+                            Bulanan</a>
+                    </div>
+                </div>
+                <a href="/pengaturan"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-sm font-medium">Pengaturan</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-primary/10">
+                <div class="flex items-center gap-3 p-2">
+                    <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-lg">person</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold truncate" id="adminName">Admin</p>
+                        <p class="text-[10px] text-slate-500">Super Admin</p>
+                    </div>
+                    <a href="#" id="sidebarLogout" class="p-1.5 text-slate-400 hover:text-red-500 rounded-lg">
+                        <span class="material-symbols-outlined text-lg">logout</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+        <!-- Main -->
+        <main class="flex-1 overflow-y-auto">
+            <div class="max-w-4xl mx-auto p-6 md:p-10">
+                <h2 class="text-2xl font-bold text-slate-900 mb-1">Dashboard</h2>
+                <p class="text-slate-500 mb-8">Selamat datang di sistem absensi QR Code</p>
+                <div class="bg-white rounded-xl shadow-sm border border-primary/10 p-8">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Selamat datang di E-Santri Attendance</h3>
+                    <p class="text-slate-500 mb-6">Sistem absensi berbasis QR Code untuk pesantren. Mulai scan QR code
+                        santri untuk mencatat kehadiran.</p>
+                    <a href="/scanner"
+                        class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-2.5 px-6 rounded-lg transition-all shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined">qr_code_scanner</span>
+                        Buka Scanner
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        fetch('/auth/check').then(r => r.json()).then(d => {
+            if (d.success && d.nama) document.getElementById('adminName').textContent = d.nama;
+        }).catch(() => { });
+        async function logout() { await fetch('/auth/logout', { method: 'POST' }); window.location.href = '/login'; }
+        document.getElementById('sidebarLogout').addEventListener('click', e => { e.preventDefault(); logout(); });
+    </script>
+</body>
+
+</html>

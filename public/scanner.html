@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner - E-Santri Attendance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#11d442",
+                        "accent-gold": "#d4af37",
+                        "background-light": "#f6f8f6"
+                    },
+                    fontFamily: { "display": ["Lexend", "sans-serif"] }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        #reader {
+            width: 100% !important;
+            height: 100% !important;
+            position: relative !important;
+        }
+
+        #reader video {
+            width: 100% !important;
+            height: 100% !important;
+            min-width: 100% !important;
+            min-height: 100% !important;
+            object-fit: cover !important;
+            object-position: center !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            transform: scaleX(-1) !important;
+        }
+
+        #reader__scan_region {
+            background: transparent !important;
+            width: 100% !important;
+            height: 100% !important;
+            position: relative !important;
+        }
+
+        #reader__scan_region video {
+            width: 100% !important;
+            height: 100% !important;
+            min-width: 100% !important;
+            min-height: 100% !important;
+            object-fit: cover !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            transform: scaleX(-1) !important;
+        }
+
+        #reader__camera_selection,
+        #reader__dashboard_section,
+        #reader__dashboard_section_csr,
+        #reader__header_message {
+            display: none !important;
+        }
+
+        #reader__dashboard {
+            display: none !important;
+        }
+
+        .scan-result-card {
+            display: none;
+        }
+
+        .scan-result-card.visible {
+            display: block;
+        }
+
+        /* Custom Notification Styles */
+        .notification-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .notification {
+            min-width: 320px;
+            max-width: 420px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            pointer-events: auto;
+            transform: translateX(450px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-left: 4px solid;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification.hide {
+            transform: translateX(450px);
+            opacity: 0;
+        }
+
+        .notification.success {
+            border-left-color: #11d442;
+        }
+
+        .notification.error {
+            border-left-color: #ef4444;
+        }
+
+        .notification.info {
+            border-left-color: #3b82f6;
+        }
+
+        .notification.warning {
+            border-left-color: #f59e0b;
+        }
+
+        .notification-icon {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification.success .notification-icon {
+            background: #11d44220;
+            color: #11d442;
+        }
+
+        .notification.error .notification-icon {
+            background: #ef444420;
+            color: #ef4444;
+        }
+
+        .notification.info .notification-icon {
+            background: #3b82f620;
+            color: #3b82f6;
+        }
+
+        .notification.warning .notification-icon {
+            background: #f59e0b20;
+            color: #f59e0b;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #0d1b11;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .notification-message {
+            font-size: 13px;
+            color: #4c9a5f;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .notification-close {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #6b7280;
+        }
+
+        .notification-close:hover {
+            background: #f3f4f6;
+            color: #0d1b11;
+        }
+
+        .notification-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: currentColor;
+            opacity: 0.3;
+            border-bottom-left-radius: 12px;
+            transition: width linear;
+        }
+
+        /* Custom Dropdown Styles */
+        .jenis-absen-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .jenis-absen-select {
+            appearance: none;
+            background: white;
+            border: 2px solid #11d44230;
+            border-radius: 10px;
+            padding: 10px 40px 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0d1b11;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 200px;
+            outline: none;
+        }
+
+        .jenis-absen-select:hover {
+            border-color: #11d44260;
+            background: #11d44205;
+        }
+
+        .jenis-absen-select:focus {
+            border-color: #11d442;
+            box-shadow: 0 0 0 3px #11d44220;
+        }
+
+        .jenis-absen-dropdown::after {
+            content: 'expand_more';
+            font-family: 'Material Symbols Outlined';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #11d442;
+            pointer-events: none;
+            font-size: 24px;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light text-[#0d1b11]">
+    <div class="flex h-screen flex-col overflow-hidden">
+        <header class="flex items-center justify-between border-b border-primary/10 bg-white px-8 py-4 shadow-sm z-10">
+            <div class="flex items-center gap-4">
+                <img src="/LOGO.png" alt="Logo Al-Kahfi" class="w-10 h-10 object-contain">
+                <div>
+                    <h2 class="text-lg font-bold leading-tight">E-Santri Attendance</h2>
+                    <p class="text-xs font-medium text-primary/70">Pondok Pesantren Al-Kahfi</p>
+                </div>
+            </div>
+            <div class="flex flex-col items-center">
+                <div class="flex items-center gap-2">
+                    <div class="flex h-12 w-14 items-center justify-center rounded-lg bg-primary/10 text-primary"><span
+                            class="text-2xl font-bold" id="clock-h">00</span></div>
+                    <span class="text-2xl font-bold text-primary">:</span>
+                    <div class="flex h-12 w-14 items-center justify-center rounded-lg bg-primary/10 text-primary"><span
+                            class="text-2xl font-bold" id="clock-m">00</span></div>
+                    <span class="text-2xl font-bold text-primary">:</span>
+                    <div class="flex h-12 w-14 items-center justify-center rounded-lg bg-primary/10 text-primary"><span
+                            class="text-2xl font-bold" id="clock-s">00</span></div>
+                </div>
+                <p class="mt-1 text-xs font-semibold uppercase tracking-widest text-[#4c9a5f]">Waktu Indonesia Barat</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="jenis-absen-dropdown">
+                    <select id="jenisAbsenSelect" class="jenis-absen-select">
+                        <option value="1">Sholat 5 Waktu</option>
+                        <option value="2">Ngaji</option>
+                    </select>
+                </div>
+                <a href="/"
+                    class="h-10 w-10 rounded-full bg-primary/10 border-2 border-accent-gold flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined">person</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="flex flex-1 overflow-hidden">
+            <aside class="flex w-80 flex-col border-r border-primary/10 bg-white">
+                <div class="flex items-center justify-between p-5 border-b border-primary/5">
+                    <div>
+                        <h3 class="font-bold text-[#0d1b11]">Santri Putri</h3>
+                        <p class="text-xs text-[#4c9a5f]">Female Students Section</p>
+                    </div>
+                    <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary"
+                        id="count-santriwati">0/0</span>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 space-y-3" id="list-santriwati"></div>
+            </aside>
+
+            <section class="flex flex-1 flex-col bg-background-light p-8 overflow-auto">
+                <div class="mx-auto flex w-full max-w-2xl flex-col gap-8">
+                    <div class="relative overflow-hidden rounded shadow-2xl mx-auto">
+                        <div class="h-96 w-96 flex items-center justify-center relative">
+                            <div id="reader" class="absolute inset-0 w-full h-full"></div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-white p-6 shadow-sm border border-primary/10 scan-result-card"
+                        id="scanResult">
+                        <div class="flex items-center gap-6">
+                            <div class="relative">
+                                <div class="size-24 rounded-full border-4 border-primary bg-primary/10 flex items-center justify-center"
+                                    id="resultAvatar">
+                                    <span class="material-symbols-outlined text-4xl text-primary">person</span>
+                                </div>
+                                <div
+                                    class="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-lg">
+                                    <span class="material-symbols-outlined text-lg"
+                                        style="font-variation-settings:'FILL' 1">verified</span>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <h2 class="text-2xl font-bold text-[#0d1b11]" id="resultName">-</h2>
+                                        <p class="text-sm font-medium text-primary" id="resultId">ID: -</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span
+                                            class="inline-flex items-center rounded-lg bg-primary/20 px-3 py-1 text-xs font-bold text-primary">SCAN
+                                            SUCCESSFUL</span>
+                                        <p class="mt-1 text-[10px] font-bold text-[#4c9a5f]" id="resultTime">TODAY -</p>
+                                    </div>
+                                </div>
+                                <div class="mt-4 grid grid-cols-3 gap-4 border-t border-primary/5 pt-4">
+                                    <div>
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Class
+                                        </p>
+                                        <p class="text-sm font-semibold text-[#0d1b11]" id="resultClass">-</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                                            Status</p>
+                                        <p class="text-sm font-semibold text-primary">Hadir (Present)</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                                            Asrama</p>
+                                        <p class="text-sm font-semibold text-[#0d1b11]" id="resultAsrama">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="flex w-80 flex-col border-l border-primary/10 bg-white">
+                <div class="flex items-center justify-between p-5 border-b border-primary/5">
+                    <div>
+                        <h3 class="font-bold text-[#0d1b11]">Santri Putra</h3>
+                        <p class="text-xs text-[#4c9a5f]">Male Students Section</p>
+                    </div>
+                    <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary"
+                        id="count-santri">0/0</span>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 space-y-3" id="list-santri"></div>
+            </aside>
+        </main>
+
+        <footer class="flex items-center justify-between bg-white px-8 py-2 border-t border-primary/10">
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-sm">wifi</span>
+                    <span class="text-[10px] font-bold text-[#0d1b11] uppercase">Server Connected</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-accent-gold text-sm">database</span>
+                    <span class="text-[10px] font-bold text-[#0d1b11] uppercase">DB Synchronized</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-neutral-400">© 2024 Pesantren Management System v2.4.0</p>
+        </footer>
+    </div>
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <script src="/js/scanner.js"></script>
+</body>
+
+</html>

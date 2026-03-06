@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Bulanan - E-Santri Attendance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { "primary": "#11d442", "background-light": "#f6f8f6" },
+                    fontFamily: { "display": ["Lexend", "sans-serif"] }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        .open>.laporan-submenu {
+            display: block !important;
+        }
+
+        .open>button .laporan-arrow {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light text-[#0d1b11] min-h-screen">
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-64 flex-shrink-0 bg-white border-r border-primary/10 hidden md:flex flex-col">
+            <div class="p-6 flex items-center gap-3">
+                <img src="/LOGO.png" alt="Logo Al-Kahfi" class="w-10 h-10 object-contain">
+                <div>
+                    <h1 class="text-sm font-bold leading-tight">E-Santri Attendance</h1>
+                    <p class="text-xs text-primary font-medium">Pondok Al-Kahfi</p>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 space-y-1">
+                <a href="/"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a href="/scanner"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">qr_code_scanner</span>
+                    <span class="text-sm font-medium">Scanner</span>
+                </a>
+                <a href="/santri"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">group</span>
+                    <span class="text-sm font-medium">Data Santri</span>
+                </a>
+                <div class="open">
+                    <button onclick="this.parentElement.classList.toggle('open')"
+                        class="w-full flex items-center gap-3 px-3 py-2.5 bg-primary/10 text-primary rounded-lg transition-colors">
+                        <span class="material-symbols-outlined">calendar_today</span>
+                        <span class="text-sm font-medium flex-1 text-left">Laporan</span>
+                        <span
+                            class="material-symbols-outlined text-sm transition-transform duration-200 laporan-arrow">expand_more</span>
+                    </button>
+                    <div class="laporan-submenu hidden ml-9 mt-1 space-y-1">
+                        <a href="/laporan"
+                            class="block px-3 py-2 text-sm text-slate-500 hover:text-primary hover:bg-slate-50 rounded-lg transition-colors">Laporan
+                            Harian</a>
+                        <a href="/laporan-bulanan"
+                            class="block px-3 py-2 text-sm text-primary font-semibold bg-primary/5 rounded-lg">Laporan
+                            Bulanan</a>
+                    </div>
+                </div>
+                <a href="/pengaturan"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-sm font-medium">Pengaturan</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-primary/10">
+                <a href="#" id="sidebarLogout"
+                    class="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 transition-colors">
+                    <span class="material-symbols-outlined text-slate-400">logout</span>
+                    <span class="text-sm text-slate-600">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto">
+            <div class="max-w-6xl mx-auto p-6 md:p-10 space-y-8">
+                <div>
+                    <h1 class="text-3xl font-black text-[#0d1b11] tracking-tight">Laporan Bulanan</h1>
+                    <p class="text-primary/80 mt-1">Rekap kehadiran santri dalam satu bulan.</p>
+                </div>
+
+                <div class="rounded-xl bg-white border border-primary/10 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-primary/10 bg-primary/5 flex flex-wrap items-end gap-4">
+                        <div>
+                            <label
+                                class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5">Bulan</label>
+                            <input type="month" id="bulanPilih"
+                                class="bg-white border border-primary/20 rounded-lg text-sm px-3 py-2 focus:ring-2 focus:ring-primary/20 focus:border-primary min-w-[180px]">
+                        </div>
+                        <div>
+                            <label
+                                class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5">Jenis
+                                Kegiatan</label>
+                            <select id="jenisAbsen"
+                                class="bg-white border border-primary/20 rounded-lg text-sm px-3 py-2 focus:ring-2 focus:ring-primary/20 focus:border-primary min-w-[180px]"></select>
+                        </div>
+                        <div>
+                            <label
+                                class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5">Jenis
+                                Kelamin</label>
+                            <select id="jenisKelamin"
+                                class="bg-white border border-primary/20 rounded-lg text-sm px-3 py-2 focus:ring-2 focus:ring-primary/20 focus:border-primary min-w-[160px]">
+                                <option value="">Semua</option>
+                                <option value="L">Laki-laki</option>
+                                <option value="P">Perempuan</option>
+                            </select>
+                        </div>
+                        <button onclick="loadLaporan()"
+                            class="h-10 px-4 flex items-center gap-2 bg-primary text-white rounded-lg font-bold text-sm hover:brightness-110 transition-all">
+                            <span class="material-symbols-outlined text-lg">filter_list</span>
+                            Terapkan Filter
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-white border-b border-primary/10">
+                                    <th class="px-6 py-4 text-sm font-bold text-primary/80 uppercase tracking-wider">
+                                        No</th>
+                                    <th class="px-6 py-4 text-sm font-bold text-primary/80 uppercase tracking-wider">NIS
+                                    </th>
+                                    <th class="px-6 py-4 text-sm font-bold text-primary/80 uppercase tracking-wider">
+                                        Nama Santri</th>
+                                    <th class="px-6 py-4 text-sm font-bold text-primary/80 uppercase tracking-wider">
+                                        Kelas</th>
+                                    <th
+                                        class="px-6 py-4 text-sm font-bold text-primary/80 uppercase tracking-wider text-center">
+                                        Hadir</th>
+                                    <th
+                                        class="px-6 py-4 text-sm font-bold text-primary/80 uppercase tracking-wider text-center">
+                                        Izin</th>
+                                    <th
+                                        class="px-6 py-4 text-sm font-bold text-primary/80 uppercase tracking-wider text-center">
+                                        Alpha</th>
+                                    <th
+                                        class="px-6 py-4 text-sm font-bold text-primary/80 uppercase tracking-wider text-center">
+                                        % Kehadiran</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-primary/5" id="laporanTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="px-6 py-4 bg-white border-t border-primary/10 flex items-center justify-between">
+                        <p class="text-sm text-[#0d1b11]/50" id="tableInfo">Pilih filter dan klik Terapkan</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const now = new Date();
+        document.getElementById('bulanPilih').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+        async function loadJenisAbsen() {
+            try {
+                const res = await fetch('/api/jenis-absen');
+                const data = await res.json();
+                const sel = document.getElementById('jenisAbsen');
+                sel.innerHTML = '<option value="">Pilih Jenis Absen</option>' +
+                    (data.data || []).map(j => `<option value="${j.id}">${j.nama}</option>`).join('');
+            } catch (e) { }
+        }
+
+        async function loadLaporan() {
+            const jenisId = document.getElementById('jenisAbsen').value;
+            const bulan = document.getElementById('bulanPilih').value;
+            const jenisKelamin = document.getElementById('jenisKelamin').value;
+            if (!jenisId || !bulan) {
+                alert('Lengkapi filter terlebih dahulu');
+                return;
+            }
+            try {
+                let url = `/api/laporan/bulanan?bulan=${bulan}&jenis_absen_id=${jenisId}`;
+                if (jenisKelamin) {
+                    url += `&jenis_kelamin=${jenisKelamin}`;
+                }
+                const res = await fetch(url);
+                const data = await res.json();
+                const tbody = document.getElementById('laporanTable');
+                if (!data.success) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="px-6 py-8 text-center text-slate-500">Gagal memuat data</td></tr>';
+                    return;
+                }
+                const items = data.data || [];
+                const totalHari = data.total_hari || 0;
+
+                tbody.innerHTML = items.length === 0
+                    ? '<tr><td colspan="8" class="px-6 py-8 text-center text-slate-500">Tidak ada data</td></tr>'
+                    : items.map((a, i) => {
+                        const persen = totalHari > 0 ? Math.round((a.hadir / totalHari) * 100) : 0;
+                        const persenColor = persen >= 80 ? 'text-primary' : persen >= 50 ? 'text-orange-500' : 'text-red-500';
+                        return `
+                <tr class="hover:bg-primary/5 transition-colors">
+                    <td class="px-6 py-4 text-sm text-[#0d1b11]/70">${i + 1}</td>
+                    <td class="px-6 py-4 text-sm font-medium text-primary">${a.nis}</td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="size-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">${(a.nama || '').split(' ').map(w => w[0]).join('').slice(0, 2)}</div>
+                            <span class="text-sm font-semibold text-[#0d1b11]">${a.nama}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-[#0d1b11]/70">${a.kelas}</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary text-xs font-bold">${a.hadir}</span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">${a.izin}</span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-red-100 text-red-600 text-xs font-bold">${a.alpha}</span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="text-sm font-bold ${persenColor}">${persen}%</span>
+                    </td>
+                </tr>`;
+                    }).join('');
+
+                const totalHadir = items.reduce((s, a) => s + a.hadir, 0);
+                const totalIzin = items.reduce((s, a) => s + a.izin, 0);
+                const totalAlpha = items.reduce((s, a) => s + a.alpha, 0);
+                document.getElementById('tableInfo').textContent = `Total: ${items.length} santri | Hari efektif: ${totalHari} | Total Hadir: ${totalHadir}, Izin: ${totalIzin}, Alpha: ${totalAlpha}`;
+            } catch (e) {
+                document.getElementById('laporanTable').innerHTML = '<tr><td colspan="8" class="px-6 py-8 text-center text-slate-500">Gagal memuat data</td></tr>';
+            }
+        }
+
+        document.getElementById('sidebarLogout').addEventListener('click', async e => { e.preventDefault(); await fetch('/auth/logout', { method: 'POST' }); window.location.href = '/login'; });
+        loadJenisAbsen();
+    </script>
+</body>
+
+</html>

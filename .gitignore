@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Test & debug scripts
+test-connection.js
+
+# Environment variables - RAHASIA, jangan di-commit!
+.env
+
+# Upload folder (sudah dipindah ke Supabase Storage)
+uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

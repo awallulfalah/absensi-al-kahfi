@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Santri - E-Santri Attendance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { "primary": "#11d442", "background-light": "#f6f8f6" },
+                    fontFamily: { "display": ["Lexend", "sans-serif"] }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        .open>.laporan-submenu {
+            display: block !important;
+        }
+
+        .open>button .laporan-arrow {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light text-slate-900">
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-64 flex-shrink-0 bg-white border-r border-primary/10 hidden md:flex flex-col">
+            <div class="p-6 flex items-center gap-3">
+                <img src="/LOGO.png" alt="Logo Al-Kahfi" class="w-10 h-10 object-contain">
+                <div>
+                    <h1 class="text-sm font-bold leading-tight">E-Santri Attendance</h1>
+                    <p class="text-xs text-primary font-medium">Pondok Al-Kahfi</p>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 space-y-1">
+                <a href="/"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a href="/scanner"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">qr_code_scanner</span>
+                    <span class="text-sm font-medium">Scanner</span>
+                </a>
+                <a href="/santri" class="flex items-center gap-3 px-3 py-2.5 bg-primary/10 text-primary rounded-lg">
+                    <span class="material-symbols-outlined">group</span>
+                    <span class="text-sm font-medium">Data Santri</span>
+                </a>
+                <div>
+                    <button onclick="this.parentElement.classList.toggle('open')"
+                        class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                        <span class="material-symbols-outlined">calendar_today</span>
+                        <span class="text-sm font-medium flex-1 text-left">Laporan</span>
+                        <span
+                            class="material-symbols-outlined text-sm transition-transform duration-200 laporan-arrow">expand_more</span>
+                    </button>
+                    <div class="laporan-submenu hidden ml-9 mt-1 space-y-1">
+                        <a href="/laporan"
+                            class="block px-3 py-2 text-sm text-slate-500 hover:text-primary hover:bg-slate-50 rounded-lg transition-colors">Laporan
+                            Harian</a>
+                        <a href="/laporan-bulanan"
+                            class="block px-3 py-2 text-sm text-slate-500 hover:text-primary hover:bg-slate-50 rounded-lg transition-colors">Laporan
+                            Bulanan</a>
+                    </div>
+                </div>
+                <a href="/pengaturan"
+                    class="flex items-center gap-3 px-3 py-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-sm font-medium">Pengaturan</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-primary/10">
+                <a href="#" id="sidebarLogout"
+                    class="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 transition-colors">
+                    <span class="material-symbols-outlined text-slate-400">logout</span>
+                    <span class="text-sm text-slate-600">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto">
+            <div class="max-w-7xl mx-auto p-6 md:p-10 space-y-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div class="space-y-1">
+                        <h2 class="text-3xl font-black text-slate-900 tracking-tight">Manajemen Data Santri</h2>
+                        <p class="text-slate-500">Kelola informasi santri, kelas, dan data domisili secara terpusat.</p>
+                    </div>
+                    <button onclick="openModal()"
+                        class="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-2.5 px-6 rounded-lg transition-all shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined text-lg">person_add</span>
+                        Tambah Santri
+                    </button>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Total Santri Card -->
+                    <div
+                        class="bg-gradient-to-br from-slate-50 to-white rounded-xl shadow-sm border border-slate-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-500 uppercase tracking-wide">Total Santri</p>
+                                <h3 class="text-4xl font-black text-slate-900 mt-2" id="totalSantri">0</h3>
+                            </div>
+                            <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-primary text-3xl">group</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Ikhwan Card -->
+                    <div
+                        class="bg-gradient-to-br from-green-50 to-white rounded-xl shadow-sm border border-green-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-green-600 uppercase tracking-wide">Total Ikhwan</p>
+                                <h3 class="text-4xl font-black text-green-900 mt-2" id="totalIkhwan">0</h3>
+                            </div>
+                            <div class="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-green-600 text-3xl">male</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Akhwat Card -->
+                    <div
+                        class="bg-gradient-to-br from-pink-50 to-white rounded-xl shadow-sm border border-pink-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-pink-600 uppercase tracking-wide">Total Akhwat</p>
+                                <h3 class="text-4xl font-black text-pink-900 mt-2" id="totalAkhwat">0</h3>
+                            </div>
+                            <div class="w-14 h-14 rounded-full bg-pink-100 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-pink-600 text-3xl">female</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200">
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Foto
+                                    </th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">NIS
+                                    </th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Nama
+                                        Lengkap</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                        Gender</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                        Kelas</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                        Asrama</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                        Status</th>
+                                    <th
+                                        class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">
+                                        Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100" id="santriTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <p class="text-xs text-slate-500 font-medium" id="tableInfo">Menampilkan data santri</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Form -->
+    <div id="modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 hidden">
+        <div class="bg-white rounded-xl shadow-xl border border-primary/10 w-full max-w-md p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4" id="modalTitle">Tambah Santri</h3>
+            <form id="santriForm" class="space-y-4">
+                <input type="hidden" id="editNis">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Foto Santri</label>
+                    <div class="flex items-center gap-4">
+                        <div id="fotoPreview"
+                            class="w-20 h-20 rounded-full bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden">
+                            <span class="text-slate-400 text-2xl material-symbols-outlined">person</span>
+                        </div>
+                        <div class="flex-1">
+                            <input type="file" id="foto" name="foto" accept="image/jpeg,image/jpg,image/png,image/webp"
+                                class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary file:font-medium">
+                            <p class="text-xs text-slate-400 mt-1">JPG, PNG atau WebP. Maks 2MB</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">NIS *</label>
+                    <input type="text" id="nis"
+                        class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                        required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama *</label>
+                    <input type="text" id="nama"
+                        class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                        required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Kelamin *</label>
+                    <select id="jenis_kelamin"
+                        class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                        required>
+                        <option value="">Pilih</option>
+                        <option value="L">Laki-laki (Ikhwan)</option>
+                        <option value="P">Perempuan (Akhwat)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kelas *</label>
+                    <input type="text" id="kelas"
+                        class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                        placeholder="Contoh: 10-A" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Asrama</label>
+                    <input type="text" id="asrama"
+                        class="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                        placeholder="Contoh: Gedung Al-Fath">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit"
+                        class="flex-1 py-2.5 px-4 rounded-lg bg-primary hover:bg-primary/90 text-white font-bold">Simpan</button>
+                    <button type="button" onclick="closeModal()"
+                        class="py-2.5 px-4 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal QR -->
+    <div id="modalQr" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 hidden">
+        <div class="bg-white rounded-xl shadow-xl border border-primary/10 w-full max-w-sm p-6 text-center">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">QR Code Santri</h3>
+            <div id="qrContainer" class="flex justify-center"></div>
+            <p id="qrNama" class="mt-4 font-semibold text-slate-900"></p>
+            <p id="qrNis" class="text-sm text-primary"></p>
+            <div class="mt-4 flex gap-2 justify-center">
+                <a id="qrDownloadBtn" href="#" download
+                    class="inline-flex items-center gap-2 py-2 px-4 rounded-lg bg-primary hover:bg-primary/90 text-white font-bold text-sm">
+                    <span class="material-symbols-outlined text-lg">download</span>
+                    Download QR
+                </a>
+                <button onclick="closeQrModal()"
+                    class="py-2 px-4 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/santri/stats');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('totalSantri').textContent = data.data.total;
+                    document.getElementById('totalIkhwan').textContent = data.data.male;
+                    document.getElementById('totalAkhwat').textContent = data.data.female;
+                }
+            } catch (e) {
+                console.error('Failed to load statistics:', e);
+            }
+        }
+
+        async function loadSantri() {
+            try {
+                const res = await fetch('/api/santri');
+                const data = await res.json();
+                const tbody = document.getElementById('santriTable');
+                if (!data.success) { tbody.innerHTML = '<tr><td colspan="8" class="px-6 py-8 text-center text-slate-500">Gagal memuat data</td></tr>'; return; }
+                const items = data.data || [];
+                const initials = (n) => n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                const fotoUrl = (f) => f ? `/uploads/${f}` : null;
+                tbody.innerHTML = items.length === 0 ? '<tr><td colspan="8" class="px-6 py-8 text-center text-slate-500">Belum ada data santri</td></tr>' : items.map(s => `
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-6 py-4">
+                    <div class="w-10 h-10 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center">
+                        ${fotoUrl(s.foto) ? `<img src="${fotoUrl(s.foto)}" alt="" class="w-full h-full object-cover">` : `<span class="text-slate-500 text-xs font-bold">${initials(s.nama)}</span>`}
+                    </div>
+                </td>
+                <td class="px-6 py-4 text-sm font-medium text-primary">${escapeHtml(s.nis)}</td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-medium text-slate-900">${escapeHtml(s.nama)}</span>
+                    </div>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase ${s.jenis_kelamin === 'L' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'}">${s.jenis_kelamin === 'L' ? 'Ikhwan' : 'Akhwat'}</span>
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-600 font-medium">${escapeHtml(s.kelas)}</td>
+                <td class="px-6 py-4 text-sm text-slate-500 max-w-xs truncate">${escapeHtml(s.asrama || '-')}</td>
+                <td class="px-6 py-4">
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-2">
+                            <select data-action="status-change" data-nis="${escapeHtml(s.nis)}" class="text-xs font-bold px-2 py-1 rounded-full border ${s.status === 'izin' ? 'bg-orange-100 text-orange-700 border-orange-300' : 'bg-green-100 text-green-700 border-green-300'}">
+                                <option value="aktif" ${s.status === 'aktif' ? 'selected' : ''}>Aktif</option>
+                                <option value="izin" ${s.status === 'izin' ? 'selected' : ''}>Izin</option>
+                            </select>
+                        </div>
+                        ${s.status === 'izin' && s.keterangan ? `<p class="text-[10px] text-slate-500 italic">${escapeHtml(s.keterangan)}</p>` : ''}
+                    </div>
+                </td>
+                <td class="px-6 py-4 text-right">
+                    <div class="flex justify-end gap-1">
+                        <button data-action="qr" data-nis="${escapeHtml(s.nis)}" data-nama="${escapeHtml(s.nama)}" class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all" title="QR Code">
+                            <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+                        </button>
+                        <button data-action="edit" data-nis="${escapeHtml(s.nis)}" class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all" title="Edit">
+                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                        </button>
+                        <button data-action="delete" data-nis="${escapeHtml(s.nis)}" data-nama="${escapeHtml(s.nama)}" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all" title="Hapus">
+                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+                document.getElementById('tableInfo').textContent = `Menampilkan ${items.length} santri`;
+            } catch (e) { document.getElementById('santriTable').innerHTML = '<tr><td colspan="8" class="px-6 py-8 text-center text-slate-500">Gagal memuat data</td></tr>'; }
+        }
+        function openModal() {
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modal').classList.add('flex');
+            document.getElementById('modalTitle').textContent = 'Tambah Santri';
+            document.getElementById('editNis').value = '';
+            document.getElementById('santriForm').reset();
+            document.getElementById('nis').readOnly = false;
+            updateFotoPreview(null);
+        }
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); document.getElementById('modal').classList.remove('flex'); }
+        async function editSantri(nis) {
+            try {
+                const res = await fetch(`/api/santri/${nis}`);
+                const data = await res.json();
+                if (!data.success) return;
+                const s = data.data;
+                document.getElementById('editNis').value = s.nis;
+                document.getElementById('nis').value = s.nis;
+                document.getElementById('nis').readOnly = true;
+                document.getElementById('nama').value = s.nama;
+                document.getElementById('jenis_kelamin').value = s.jenis_kelamin;
+                document.getElementById('kelas').value = s.kelas;
+                document.getElementById('asrama').value = s.asrama || '';
+                document.getElementById('foto').value = '';
+                updateFotoPreview(s.foto ? `/uploads/${s.foto}` : null);
+                document.getElementById('modalTitle').textContent = 'Edit Santri';
+                document.getElementById('modal').classList.remove('hidden');
+                document.getElementById('modal').classList.add('flex');
+            } catch (e) { }
+        }
+        async function deleteSantri(nis, nama) {
+            if (!confirm(`Hapus santri ${nama}?`)) return;
+            try {
+                const res = await fetch(`/api/santri/${nis}`, { method: 'DELETE' });
+                const data = await res.json();
+                alert(data.message);
+                if (data.success) loadSantri();
+            } catch (e) { alert('Gagal menghapus'); }
+        }
+        async function showQr(nis, nama) {
+            try {
+                const res = await fetch(`/api/santri/${nis}/qrcode`);
+                const data = await res.json();
+                if (!data.success) return;
+                document.getElementById('qrContainer').innerHTML = `<img src="${data.qrcode}" alt="QR" class="max-w-[220px]">`;
+                document.getElementById('qrNama').textContent = nama;
+                document.getElementById('qrNis').textContent = `NIS: ${nis}`;
+                document.getElementById('qrDownloadBtn').href = `/api/santri/${encodeURIComponent(nis)}/qrcode/download`;
+                document.getElementById('qrDownloadBtn').download = `QR-${nama.replace(/\s+/g, '-')}-${nis}.png`;
+                document.getElementById('modalQr').classList.remove('hidden');
+                document.getElementById('modalQr').classList.add('flex');
+            } catch (e) { }
+        }
+        function closeQrModal() { document.getElementById('modalQr').classList.add('hidden'); document.getElementById('modalQr').classList.remove('flex'); }
+        function updateFotoPreview(url) {
+            const el = document.getElementById('fotoPreview');
+            el.innerHTML = url ? `<img src="${url}" alt="" class="w-full h-full object-cover">` : '<span class="text-slate-400 text-2xl material-symbols-outlined">person</span>';
+        }
+        document.getElementById('foto').addEventListener('change', function () {
+            const f = this.files[0];
+            updateFotoPreview(f ? URL.createObjectURL(f) : null);
+        });
+        document.getElementById('santriForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editNis = document.getElementById('editNis').value;
+            const formData = new FormData();
+            formData.append('nis', document.getElementById('nis').value);
+            formData.append('nama', document.getElementById('nama').value);
+            formData.append('jenis_kelamin', document.getElementById('jenis_kelamin').value);
+            formData.append('kelas', document.getElementById('kelas').value);
+            formData.append('asrama', document.getElementById('asrama').value || '');
+            const fotoInput = document.getElementById('foto');
+            if (fotoInput.files[0]) formData.append('foto', fotoInput.files[0]);
+            try {
+                const url = editNis ? `/api/santri/${editNis}` : '/api/santri';
+                const method = editNis ? 'PUT' : 'POST';
+                const res = await fetch(url, { method, body: formData });
+                const data = await res.json();
+                alert(data.message);
+                if (data.success) { closeModal(); loadSantri(); }
+            } catch (e) { alert('Gagal menyimpan'); }
+        });
+        // Handle status change
+        document.getElementById('santriTable').addEventListener('change', async (e) => {
+            const select = e.target.closest('[data-action="status-change"]');
+            if (!select) return;
+            const nis = select.dataset.nis;
+            const newStatus = select.value;
+            let keterangan = null;
+            if (newStatus === 'izin') {
+                keterangan = prompt('Masukkan keterangan izin (opsional):');
+                if (keterangan === null) { // User cancelled
+                    select.value = 'aktif'; // Reset to aktif
+                    return;
+                }
+            }
+            try {
+                const res = await fetch(`/api/santri/${nis}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus, keterangan })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    loadSantri(); // Reload to show updated status
+                    loadStats(); // Update statistics
+                } else {
+                    alert(data.message || 'Gagal mengubah status');
+                    loadSantri(); // Reload to reset
+                }
+            } catch (e) {
+                alert('Gagal mengubah status');
+                loadSantri(); // Reload to reset
+            }
+        });
+        document.getElementById('santriTable').addEventListener('click', e => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const nis = btn.dataset.nis, nama = btn.dataset.nama;
+            if (btn.dataset.action === 'qr') showQr(nis, nama);
+            else if (btn.dataset.action === 'edit') editSantri(nis);
+            else if (btn.dataset.action === 'delete') deleteSantri(nis, nama);
+        });
+        document.getElementById('sidebarLogout').addEventListener('click', async e => { e.preventDefault(); await fetch('/auth/logout', { method: 'POST' }); window.location.href = '/login'; });
+        loadStats();
+        loadSantri();
+    </script>
+</body>
+
+</html>
